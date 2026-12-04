@@ -1,3 +1,49 @@
 # battleship
 
-The Odin Project, JavaScript course: Project Battleship.
+The Battleship project from [The Odin Project](https://www.theodinproject.com/lessons/node-path-javascript-battleship), the final project of the JavaScript course. You against the computer.
+
+**Live:** https://gtdae.github.io/battleship/
+
+## How to play
+
+Press **Shuffle my ships** until you like the layout, then **Start game**. Click a square in the enemy waters to fire. The computer fires back after every shot. Sink all five enemy ships (lengths 5, 4, 3, 3 and 2) before yours go down.
+
+## Built test first
+
+The brief asks for test driven development: no user interface until the logic is proven by tests. The commits follow that. Each pair is tests first, failing, then the code that makes them pass.
+
+| Commits | Module                                                                        | Tests                |
+| ------- | ----------------------------------------------------------------------------- | -------------------- |
+| B, C    | `src/ship.js`. Length, hits, `hit()`, `isSunk()`                              | 6                    |
+| D, E    | `src/gameboard.js`. Placing ships, `receiveAttack`, missed shots, `allSunk()` | 21                   |
+| F, G    | `src/player.js`. `Player` and `ComputerPlayer`, each with their own gameboard | 10                   |
+| H, I    | `src/game.js`. Turns, the end of the game, shuffling ships before the start   | 13                   |
+| J       | `src/display.js` and the page. The only code that touches the DOM             | Checked in a browser |
+
+50 tests, run with `npm test`. Anything random (ship placement, the computer's aim) takes its random number source as an argument, so the tests pass in a seeded one and get the same result every run. That is how the tests can play 100 whole games.
+
+## Decisions
+
+- **Illegal moves use no turn.** Firing at a square twice, or off the board, changes nothing and the computer does not fire back.
+- **The gameboard refuses bad placements whole.** A ship that would overlap or stick out is not partly placed.
+- **The enemy's ships are hidden by the gameboard,** through `cellState(square, { hideShips: true })`, so the page never has to know where they are.
+- **Every square state has a colour and a mark,** so the board can be read without relying on colour.
+- **Ships may touch.** The brief does not say, and it keeps placement simple.
+
+## Extra credit
+
+- **Done: a smarter computer.** After a hit it tries the squares beside it until that ship sinks. A test shows it finishes a fleet in fewer shots than random fire.
+- **Done: placing ships** with a button that cycles through random layouts, one of the two options the brief gives.
+- Not done: drag and drop placement, and the two player pass-the-device mode.
+
+## Running it
+
+```
+npm install
+npm test
+npm run dev
+npm run build
+npm run lint
+```
+
+Jest needs Babel to run `import` and `export`, which is what `babel.config.js` is for.
