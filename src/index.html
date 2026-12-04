@@ -9,6 +9,39 @@
   <body>
     <main>
       <h1>Battleship</h1>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <div class="controls">
+        <button type="button" id="shuffle">Shuffle my ships</button>
+        <button type="button" id="start" class="primary">Start game</button>
+        <button type="button" id="new-game" hidden>New game</button>
+      </div>
+
+      <div class="boards">
+        <section aria-labelledby="own-title">
+          <h2 id="own-title">Your waters</h2>
+          <div id="own-board" class="board" role="group" aria-labelledby="own-title"></div>
+          <p id="own-count" class="count"></p>
+        </section>
+        <section aria-labelledby="enemy-title">
+          <h2 id="enemy-title">Enemy waters</h2>
+          <div
+            id="enemy-board"
+            class="board enemy"
+            role="group"
+            aria-labelledby="enemy-title"
+          ></div>
+          <p id="enemy-count" class="count"></p>
+        </section>
+      </div>
+
+      <ul class="legend">
+        <li><span class="cell ship"></span> Your ship</li>
+        <li><span class="cell miss"></span> Miss</li>
+        <li><span class="cell hit"></span> Hit</li>
+        <li><span class="cell sunk"></span> Sunk</li>
+      </ul>
     </main>
   </body>
 </html>

@@ -1,0 +1,186 @@
+/* GTHD colours. No Flare Amber. */
+:root {
+  --ink: #060a0c;
+  --panel: #0d1517;
+  --line: #1d2b2f;
+  --text: #d7e3e0;
+  --muted: #8aa39d;
+  --green: #3dff8f;
+  --red: #ff6b6b;
+  --water: #0f1d22;
+  --cell: min(2.4rem, 8.4vw);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  min-height: 100vh;
+  padding: 1.5rem 1rem 3rem;
+  background: var(--ink);
+  color: var(--text);
+  font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+}
+
+h1 {
+  color: var(--green);
+}
+
+h2 {
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.status {
+  max-width: 44rem;
+  min-height: 3em;
+  text-align: center;
+}
+
+.status.over {
+  color: var(--green);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.controls {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.controls button {
+  padding: 0.5rem 1.1rem;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.controls .primary {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.boards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2.5rem;
+}
+
+/* Ten equal columns. The 2px gaps let the background show through as grid lines. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(10, var(--cell));
+  grid-auto-rows: var(--cell);
+  gap: 2px;
+  padding: 2px;
+  background: var(--line);
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--water);
+  border: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Each state has its own colour AND its own mark, so it never depends on colour alone. */
+.cell.ship {
+  background: #4a6068;
+}
+
+.cell.miss::after {
+  content: "•";
+  color: var(--muted);
+}
+
+.cell.hit {
+  background: #5c2424;
+}
+
+.cell.hit::after {
+  content: "✕";
+  color: var(--red);
+}
+
+.cell.sunk {
+  background: var(--red);
+}
+
+.cell.sunk::after {
+  content: "✕";
+  color: var(--ink);
+}
+
+.enemy button.cell:not(:disabled) {
+  cursor: crosshair;
+}
+
+.enemy button.cell:not(:disabled):hover {
+  background: #1d4a3a;
+}
+
+.count {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend .cell {
+  width: 1.2rem;
+  height: 1.2rem;
+  font-size: 0.75rem;
+}
