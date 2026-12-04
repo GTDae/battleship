@@ -2,6 +2,8 @@
 
 The Battleship project from [The Odin Project](https://www.theodinproject.com/lessons/node-path-javascript-battleship), the final project of the JavaScript course. You against the computer.
 
+![The Battleship game with the player's fleet placed on a grid](docs/screenshot.jpg)
+
 **Live:** https://gtdae.github.io/battleship/
 
 ## How to play
