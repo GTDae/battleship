@@ -65,9 +65,11 @@ describe("placing ships by hand", () => {
   const tidyGame = () => {
     const game = createGame({ random: seeded(4) });
     const board = game.human.gameboard;
-    // Park the fleet on the right first, so nothing is in the way on the left.
-    board.ships.forEach((ship, index) => board.moveShip(ship, [9, index * 2], "vertical"));
-    board.ships.forEach((ship, index) => board.moveShip(ship, [0, index * 2], "horizontal"));
+    // A ship can be blocked by one that has not moved yet, so go round
+    // until every ship is home. The first test below checks that it worked.
+    for (let pass = 0; pass < 10; pass += 1) {
+      board.ships.forEach((ship, index) => board.moveShip(ship, [0, index * 2], "horizontal"));
+    }
     return game;
   };
   const positions = (game) =>

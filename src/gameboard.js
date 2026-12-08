@@ -23,6 +23,7 @@ function squaresFor(length, [x, y], direction) {
 export default class Gameboard {
   #ships = []; // every ship placed, in order
   #shipBySquare = new Map(); // "x,y" -> the ship covering that square
+  #positions = new Map(); // ship -> where it starts and which way it runs
   #attacks = new Map(); // "x,y" -> the square, for every square shot at
 
   get ships() {
@@ -68,7 +69,47 @@ export default class Gameboard {
     const ship = new Ship(length);
     this.#ships.push(ship);
     for (const square of squares) this.#shipBySquare.set(keyOf(square), ship);
+    this.#positions.set(ship, { start: [...start], direction });
     return ship;
+  }
+
+  // Where a placed ship is, or null for a ship that is not on this board.
+  positionOf(ship) {
+    const position = this.#positions.get(ship);
+    return position ? { start: [...position.start], direction: position.direction } : null;
+  }
+
+  // Would the ship be allowed at this new spot? With "apart" it must also
+  // have water all round it. A ship is never in its own way: it is lifted
+  // off the board for the length of the check and then put back.
+  canMoveShip(ship, start, direction, { apart = false } = {}) {
+    const position = this.#positions.get(ship);
+    if (!position || this.#attacks.size > 0) return false;
+    if (direction !== "horizontal" && direction !== "vertical") return false;
+
+    const current = squaresFor(ship.length, position.start, position.direction);
+    for (const square of current) this.#shipBySquare.delete(keyOf(square));
+    const allowed = apart
+      ? this.isClearOfShips(ship.length, start, direction)
+      : this.canPlaceShip(ship.length, start, direction);
+    for (const square of current) this.#shipBySquare.set(keyOf(square), ship);
+    return allowed;
+  }
+
+  // Moves a ship that is already placed. It stays the same Ship object.
+  // Returns false, and changes nothing, when the move is not allowed.
+  // Only for setting up: once a shot has been fired, ships stay where they are.
+  moveShip(ship, start, direction, options) {
+    if (!this.canMoveShip(ship, start, direction, options)) return false;
+    const position = this.#positions.get(ship);
+    for (const square of squaresFor(ship.length, position.start, position.direction)) {
+      this.#shipBySquare.delete(keyOf(square));
+    }
+    for (const square of squaresFor(ship.length, start, direction)) {
+      this.#shipBySquare.set(keyOf(square), ship);
+    }
+    this.#positions.set(ship, { start: [...start], direction });
+    return true;
   }
 
   hasBeenAttacked(square) {
@@ -115,6 +156,7 @@ export default class Gameboard {
   clear() {
     this.#ships = [];
     this.#shipBySquare.clear();
+    this.#positions.clear();
     this.#attacks.clear();
   }
 
