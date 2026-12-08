@@ -188,6 +188,43 @@ describe("random placement", () => {
     }
   });
 
+  test("no two ships touch, not even at a corner", () => {
+    for (let seed = 1; seed <= 200; seed += 1) {
+      const board = new Gameboard();
+      board.placeFleetRandomly(FLEET, seeded(seed));
+      for (let x = 0; x < BOARD_SIZE; x += 1) {
+        for (let y = 0; y < BOARD_SIZE; y += 1) {
+          const ship = board.shipAt([x, y]);
+          if (ship === null) continue;
+          for (let dx = -1; dx <= 1; dx += 1) {
+            for (let dy = -1; dy <= 1; dy += 1) {
+              const [nx, ny] = [x + dx, y + dy];
+              if (nx < 0 || nx >= BOARD_SIZE || ny < 0 || ny >= BOARD_SIZE) continue;
+              const neighbour = board.shipAt([nx, ny]);
+              expect(neighbour === null || neighbour === ship).toBe(true);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  test("isClearOfShips says whether a ship would sit beside another", () => {
+    const board = new Gameboard();
+    board.placeShip(3, [2, 2], "horizontal"); // covers C3, D3, E3
+    expect(board.isClearOfShips(2, [2, 3], "horizontal")).toBe(false); // directly below
+    expect(board.isClearOfShips(2, [5, 3], "vertical")).toBe(false); // touching a corner
+    expect(board.isClearOfShips(2, [2, 2], "vertical")).toBe(false); // on top of it
+    expect(board.isClearOfShips(2, [6, 2], "horizontal")).toBe(true); // one square of water between
+    expect(board.isClearOfShips(2, [9, 9], "horizontal")).toBe(false); // off the board
+  });
+
+  test("ships placed by hand may still touch", () => {
+    const board = new Gameboard();
+    board.placeShip(3, [2, 2], "horizontal");
+    expect(() => board.placeShip(2, [2, 3], "horizontal")).not.toThrow();
+  });
+
   test("replaces whatever was there before", () => {
     const board = new Gameboard();
     board.placeShip(1, [0, 0], "horizontal");
