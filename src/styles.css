@@ -125,6 +125,42 @@ h2 {
   background: #4a6068;
 }
 
+/* Setting up: your ships can be dragged, clicked and worked by keyboard. */
+.board.placing {
+  touch-action: none; /* a finger on the board drags a ship, it does not scroll the page */
+  user-select: none;
+}
+
+.cell.movable {
+  cursor: grab;
+}
+
+.cell.movable:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+
+.cell.lifted {
+  opacity: 0.35;
+}
+
+/* Where a dragged ship would land. A tick-free outline for yes, an outline
+   and a cross for no, so the answer does not depend on colour alone. */
+.cell.preview.ok {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+
+.cell.preview.bad {
+  outline: 2px dashed var(--red);
+  outline-offset: -2px;
+}
+
+.cell.preview.bad::after {
+  content: "×";
+  color: var(--red);
+}
+
 .cell.miss::after {
   content: "•";
   color: var(--muted);
