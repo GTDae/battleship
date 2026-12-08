@@ -38,6 +38,22 @@ export default class Gameboard {
     return squares.every((square) => isOnBoard(square) && this.shipAt(square) === null);
   }
 
+  // Stricter than canPlaceShip: the ship must fit AND have open water all
+  // round it, corners included. Used when ships are dealt at random, so a
+  // random fleet never has two ships side by side.
+  isClearOfShips(length, start, direction = "horizontal") {
+    if (!this.canPlaceShip(length, start, direction)) return false;
+    return squaresFor(length, start, direction).every(([x, y]) => {
+      for (let dx = -1; dx <= 1; dx += 1) {
+        for (let dy = -1; dy <= 1; dy += 1) {
+          const neighbour = [x + dx, y + dy];
+          if (isOnBoard(neighbour) && this.shipAt(neighbour) !== null) return false;
+        }
+      }
+      return true;
+    });
+  }
+
   // Creates the ship and records which squares it covers.
   // Everything is checked first, so a refused ship leaves no trace.
   placeShip(length, start, direction = "horizontal") {
@@ -103,19 +119,26 @@ export default class Gameboard {
   }
 
   // Empties the board and places one ship of each given length at a random
-  // legal spot. "random" is passed in so tests can supply a predictable one.
+  // spot with water all round it. "random" is passed in so tests can supply
+  // a predictable one.
+  // If a ship finds no room after many tries, the earlier ships have boxed it
+  // out, so the whole fleet is dealt again. That keeps this from looping forever.
   placeFleetRandomly(lengths, random = Math.random) {
-    this.clear();
-    for (const length of lengths) {
-      let placed = false;
-      while (!placed) {
-        const direction = random() < 0.5 ? "horizontal" : "vertical";
-        const start = [Math.floor(random() * BOARD_SIZE), Math.floor(random() * BOARD_SIZE)];
-        if (this.canPlaceShip(length, start, direction)) {
-          this.placeShip(length, start, direction);
-          placed = true;
+    const TRIES_PER_SHIP = 500;
+    let dealt = false;
+    while (!dealt) {
+      this.clear();
+      dealt = lengths.every((length) => {
+        for (let attempt = 0; attempt < TRIES_PER_SHIP; attempt += 1) {
+          const direction = random() < 0.5 ? "horizontal" : "vertical";
+          const start = [Math.floor(random() * BOARD_SIZE), Math.floor(random() * BOARD_SIZE)];
+          if (this.isClearOfShips(length, start, direction)) {
+            this.placeShip(length, start, direction);
+            return true;
+          }
         }
-      }
+        return false;
+      });
     }
   }
 }
