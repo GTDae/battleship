@@ -53,6 +53,25 @@ export default function createDisplay(game) {
 
   const afloat = (gameboard) => gameboard.ships.filter((ship) => !ship.isSunk()).length;
 
+  // One small drawing per ship, as long as the ship is, struck through once
+  // it is sunk. For the enemy this gives nothing away: a sunk ship's length
+  // can already be counted on the board.
+  const renderFleet = (container, gameboard) => {
+    const items = gameboard.ships.map((ship) => {
+      const item = document.createElement("li");
+      const sunk = ship.isSunk();
+      item.className = sunk ? "sunk" : "";
+      item.setAttribute("aria-label", `Ship of ${ship.length}, ${sunk ? "sunk" : "afloat"}`);
+      for (let i = 0; i < ship.length; i += 1) {
+        const pip = document.createElement("span");
+        pip.className = "pip";
+        item.append(pip);
+      }
+      return item;
+    });
+    container.replaceChildren(...items);
+  };
+
   const describeShot = (who, shot) => {
     const outcome = shot.sunk ? "sank a ship" : shot.hit ? "hit" : "missed";
     return `${who} fired at ${squareName(shot.square)} and ${outcome}.`;
@@ -84,6 +103,8 @@ export default function createDisplay(game) {
       `Ships afloat: ${afloat(game.human.gameboard)}`;
     document.querySelector("#enemy-count").textContent =
       `Ships afloat: ${afloat(game.computer.gameboard)}`;
+    renderFleet(document.querySelector("#own-fleet"), game.human.gameboard);
+    renderFleet(document.querySelector("#enemy-fleet"), game.computer.gameboard);
     shuffleButton.hidden = game.phase !== "placing";
     startButton.hidden = game.phase !== "placing";
     newGameButton.hidden = game.phase === "placing";

@@ -162,6 +162,43 @@ h2 {
   font-size: 0.9rem;
 }
 
+/* Which ships are left: one row of squares per ship, as long as the ship. */
+.fleet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fleet li {
+  position: relative;
+  display: flex;
+  gap: 2px;
+}
+
+.fleet .pip {
+  width: 0.7rem;
+  height: 0.7rem;
+  background: #4a6068;
+}
+
+.fleet .sunk .pip {
+  background: var(--red);
+  opacity: 0.55;
+}
+
+/* A line through a sunk ship, so it does not rely on colour alone. */
+.fleet .sunk::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -3px;
+  left: -3px;
+  border-top: 2px solid var(--text);
+}
+
 .legend {
   display: flex;
   flex-wrap: wrap;

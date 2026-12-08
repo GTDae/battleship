@@ -22,7 +22,7 @@ The brief asks for test driven development: no user interface until the logic is
 | H, I    | `src/game.js`. Turns, the end of the game, shuffling ships before the start   | 13                   |
 | J       | `src/display.js` and the page. The only code that touches the DOM             | Checked in a browser |
 
-50 tests, run with `npm test`. Anything random (ship placement, the computer's aim) takes its random number source as an argument, so the tests pass in a seeded one and get the same result every run. That is how the tests can play 100 whole games.
+53 tests, run with `npm test`. Anything random (ship placement, the computer's aim) takes its random number source as an argument, so the tests pass in a seeded one and get the same result every run. That is how the tests can play 100 whole games.
 
 ## Decisions
 
@@ -30,7 +30,8 @@ The brief asks for test driven development: no user interface until the logic is
 - **The gameboard refuses bad placements whole.** A ship that would overlap or stick out is not partly placed.
 - **The enemy's ships are hidden by the gameboard,** through `cellState(square, { hideShips: true })`, so the page never has to know where they are.
 - **Every square state has a colour and a mark,** so the board can be read without relying on colour.
-- **Ships may touch.** The brief does not say, and it keeps placement simple.
+- **Ships dealt at random never touch.** There is water between every pair, corners included. This was changed on review on 8 December 2026: before that they could sit side by side. `placeShip` itself still allows touching ships, because the brief does not forbid it.
+- **A row of small ships under each board** shows which are left, by length, with sunk ones struck through.
 
 ## Extra credit
 
