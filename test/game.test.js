@@ -59,6 +59,87 @@ describe("setting up", () => {
   });
 });
 
+describe("placing ships by hand", () => {
+  // A game whose player fleet is laid out in known places:
+  // every ship horizontal, starting in column A, on rows 1, 3, 5, 7 and 9.
+  const tidyGame = () => {
+    const game = createGame({ random: seeded(4) });
+    const board = game.human.gameboard;
+    // Park the fleet on the right first, so nothing is in the way on the left.
+    board.ships.forEach((ship, index) => board.moveShip(ship, [9, index * 2], "vertical"));
+    board.ships.forEach((ship, index) => board.moveShip(ship, [0, index * 2], "horizontal"));
+    return game;
+  };
+  const positions = (game) =>
+    game.human.gameboard.ships.map((ship) => game.human.gameboard.positionOf(ship));
+
+  test("the helper lays the fleet out as described", () => {
+    expect(positions(tidyGame())).toEqual(
+      [0, 2, 4, 6, 8].map((y) => ({ start: [0, y], direction: "horizontal" })),
+    );
+  });
+
+  test("a ship is moved by its number in the fleet", () => {
+    const game = tidyGame();
+    expect(game.moveShip(4, [7, 9], "horizontal")).toBe(true); // the destroyer, to H10 and I10
+    expect(positions(game)[4]).toEqual({ start: [7, 9], direction: "horizontal" });
+    expect(shipSquares(game.human.gameboard)).toHaveLength(17);
+  });
+
+  test("a move that would touch another ship is refused", () => {
+    const game = tidyGame();
+    expect(game.canMoveShip(4, [0, 7], "horizontal")).toBe(false); // right under the ship on row 7
+    expect(game.moveShip(4, [0, 7], "horizontal")).toBe(false);
+    expect(game.moveShip(4, [8, 9], "vertical")).toBe(false); // off the board
+    expect(game.moveShip(9, [5, 5], "horizontal")).toBe(false); // no such ship
+    expect(positions(game)[4]).toEqual({ start: [0, 8], direction: "horizontal" });
+  });
+
+  test("rotating turns a ship about its first square", () => {
+    const game = tidyGame();
+    game.moveShip(4, [8, 5], "horizontal");
+    expect(game.rotateShip(4)).toBe(true);
+    expect(positions(game)[4]).toEqual({ start: [8, 5], direction: "vertical" });
+    expect(game.rotateShip(4)).toBe(true);
+    expect(positions(game)[4]).toEqual({ start: [8, 5], direction: "horizontal" });
+  });
+
+  test("a ship too close to the edge slides back far enough to turn", () => {
+    const game = tidyGame();
+    game.moveShip(4, [7, 9], "horizontal"); // on the bottom row: turned downwards it would hang off
+    expect(game.rotateShip(4)).toBe(true);
+    expect(positions(game)[4]).toEqual({ start: [7, 8], direction: "vertical" });
+  });
+
+  test("a ship with no room to turn stays as it is", () => {
+    const game = tidyGame();
+    // The carrier on row 1 cannot turn downwards: the ship on row 3 is in the way.
+    expect(game.rotateShip(0)).toBe(false);
+    expect(positions(game)[0]).toEqual({ start: [0, 0], direction: "horizontal" });
+  });
+
+  test("no moving or turning once the game has started", () => {
+    const game = tidyGame();
+    game.start();
+    expect(game.moveShip(4, [7, 9], "horizontal")).toBe(false);
+    expect(game.rotateShip(4)).toBe(false);
+    expect(game.canMoveShip(4, [7, 9], "horizontal")).toBe(false);
+    expect(positions(game)[4]).toEqual({ start: [0, 8], direction: "horizontal" });
+  });
+
+  test("a game placed by hand plays to the end like any other", () => {
+    const game = tidyGame();
+    game.moveShip(4, [7, 9], "horizontal");
+    game.start();
+    for (const square of allSquares()) {
+      if (game.phase === "over") break;
+      game.attack(square);
+    }
+    expect(game.phase).toBe("over");
+    expect(game.winner).not.toBeNull();
+  });
+});
+
 describe("taking turns", () => {
   const started = (seed) => {
     const game = createGame({ random: seeded(seed) });

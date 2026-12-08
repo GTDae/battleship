@@ -247,3 +247,89 @@ describe("random placement", () => {
     expect(layout(3)).toBe(layout(3));
   });
 });
+
+describe("moving a ship that is already placed", () => {
+  const squaresOf = (board, ship) => {
+    const found = [];
+    for (let y = 0; y < BOARD_SIZE; y += 1) {
+      for (let x = 0; x < BOARD_SIZE; x += 1) if (board.shipAt([x, y]) === ship) found.push([x, y]);
+    }
+    return found;
+  };
+
+  test("positionOf says where a ship starts and which way it runs", () => {
+    const board = new Gameboard();
+    const ship = board.placeShip(3, [2, 4], "vertical");
+    expect(board.positionOf(ship)).toEqual({ start: [2, 4], direction: "vertical" });
+    expect(board.positionOf({})).toBeNull();
+  });
+
+  test("moveShip lifts the same ship to new squares", () => {
+    const board = new Gameboard();
+    const ship = board.placeShip(3, [0, 0], "horizontal");
+    expect(board.moveShip(ship, [5, 5], "vertical")).toBe(true);
+    expect(squaresOf(board, ship)).toEqual([
+      [5, 5],
+      [5, 6],
+      [5, 7],
+    ]);
+    expect(board.shipAt([0, 0])).toBeNull();
+    expect(board.ships).toEqual([ship]);
+    expect(board.positionOf(ship)).toEqual({ start: [5, 5], direction: "vertical" });
+  });
+
+  test("a ship may slide onto squares it already covers", () => {
+    const board = new Gameboard();
+    const ship = board.placeShip(4, [0, 0], "horizontal");
+    expect(board.moveShip(ship, [1, 0], "horizontal")).toBe(true);
+    expect(squaresOf(board, ship)).toHaveLength(4);
+    expect(board.shipAt([0, 0])).toBeNull();
+    expect(board.shipAt([4, 0])).toBe(ship);
+  });
+
+  test("a move off the board or onto another ship is refused and changes nothing", () => {
+    const board = new Gameboard();
+    const ship = board.placeShip(3, [0, 0], "horizontal");
+    const other = board.placeShip(2, [5, 5], "horizontal");
+    expect(board.moveShip(ship, [8, 0], "horizontal")).toBe(false);
+    expect(board.moveShip(ship, [5, 4], "vertical")).toBe(false);
+    expect(board.moveShip(ship, [0, 0], "diagonal")).toBe(false);
+    expect(squaresOf(board, ship)).toEqual([
+      [0, 0],
+      [1, 0],
+      [2, 0],
+    ]);
+    expect(squaresOf(board, other)).toHaveLength(2);
+    expect(board.positionOf(ship)).toEqual({ start: [0, 0], direction: "horizontal" });
+  });
+
+  test("with apart set, a move that would touch another ship is refused", () => {
+    const board = new Gameboard();
+    const ship = board.placeShip(3, [0, 0], "horizontal");
+    board.placeShip(2, [5, 5], "horizontal");
+    expect(board.moveShip(ship, [2, 4], "horizontal")).toBe(true); // touching is allowed by default
+    expect(board.moveShip(ship, [0, 0], "horizontal")).toBe(true);
+    expect(board.moveShip(ship, [2, 4], "horizontal", { apart: true })).toBe(false); // corner to corner
+    expect(board.moveShip(ship, [5, 6], "horizontal", { apart: true })).toBe(false); // directly below
+    expect(board.moveShip(ship, [5, 7], "horizontal", { apart: true })).toBe(true); // a row of water between
+    // A ship never counts as touching itself.
+    expect(board.moveShip(ship, [6, 7], "horizontal", { apart: true })).toBe(true);
+  });
+
+  test("canMoveShip answers without moving", () => {
+    const board = new Gameboard();
+    const ship = board.placeShip(3, [0, 0], "horizontal");
+    expect(board.canMoveShip(ship, [5, 5], "vertical")).toBe(true);
+    expect(board.canMoveShip(ship, [9, 9], "vertical")).toBe(false);
+    expect(board.positionOf(ship)).toEqual({ start: [0, 0], direction: "horizontal" });
+  });
+
+  test("no moving once the board has been shot at, or a ship that is not on it", () => {
+    const board = new Gameboard();
+    const ship = board.placeShip(3, [0, 0], "horizontal");
+    expect(board.moveShip({}, [5, 5], "vertical")).toBe(false);
+    board.receiveAttack([9, 9]);
+    expect(board.moveShip(ship, [5, 5], "vertical")).toBe(false);
+    expect(board.shipAt([0, 0])).toBe(ship);
+  });
+});
