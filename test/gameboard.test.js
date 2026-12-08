@@ -16,7 +16,12 @@ describe("placing ships", () => {
     const board = new Gameboard();
     const ship = board.placeShip(3, [2, 4], "horizontal");
     expect(ship.length).toBe(3);
-    for (const square of [[2, 4], [3, 4], [4, 4]]) expect(board.shipAt(square)).toBe(ship);
+    for (const square of [
+      [2, 4],
+      [3, 4],
+      [4, 4],
+    ])
+      expect(board.shipAt(square)).toBe(ship);
     expect(board.shipAt([5, 4])).toBeNull();
     expect(board.shipAt([2, 5])).toBeNull();
   });
@@ -92,7 +97,10 @@ describe("receiving attacks", () => {
     const { board, destroyer } = setUp();
     expect(board.receiveAttack([3, 3])).toEqual({ hit: false, sunk: false });
     expect(board.receiveAttack([9, 9])).toEqual({ hit: false, sunk: false });
-    expect(board.missedAttacks).toEqual([[3, 3], [9, 9]]);
+    expect(board.missedAttacks).toEqual([
+      [3, 3],
+      [9, 9],
+    ]);
     expect(destroyer.hits).toBe(0);
   });
 
@@ -194,7 +202,8 @@ describe("random placement", () => {
       const board = new Gameboard();
       board.placeFleetRandomly(FLEET, seeded(seed));
       let text = "";
-      for (let y = 0; y < BOARD_SIZE; y += 1) for (let x = 0; x < BOARD_SIZE; x += 1) text += board.shipAt([x, y]) ? "#" : ".";
+      for (let y = 0; y < BOARD_SIZE; y += 1)
+        for (let x = 0; x < BOARD_SIZE; x += 1) text += board.shipAt([x, y]) ? "#" : ".";
       return text;
     };
     expect(layout(1)).not.toBe(layout(2));

@@ -28,7 +28,9 @@ describe("setting up", () => {
 
   test("the two fleets are not laid out the same", () => {
     const game = createGame({ random: seeded(1) });
-    expect(String(shipSquares(game.human.gameboard))).not.toBe(String(shipSquares(game.computer.gameboard)));
+    expect(String(shipSquares(game.human.gameboard))).not.toBe(
+      String(shipSquares(game.computer.gameboard)),
+    );
   });
 
   test("the player can shuffle their ships before starting, and only theirs move", () => {
@@ -85,7 +87,8 @@ describe("taking turns", () => {
     const game = started(6);
     const [square] = openWater(game.computer.gameboard);
     game.attack(square);
-    const shotsAtMe = () => allSquares().filter((s) => game.human.gameboard.hasBeenAttacked(s)).length;
+    const shotsAtMe = () =>
+      allSquares().filter((s) => game.human.gameboard.hasBeenAttacked(s)).length;
     const before = shotsAtMe();
     expect(game.attack(square)).toBeNull(); // same square again
     expect(game.attack([10, 10])).toBeNull(); // off the board

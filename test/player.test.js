@@ -61,7 +61,8 @@ describe("the computer choosing where to shoot", () => {
   test("with no squares left there is nothing to choose", () => {
     const computer = new ComputerPlayer(seeded(5));
     const enemy = new Gameboard();
-    for (let x = 0; x < BOARD_SIZE; x += 1) for (let y = 0; y < BOARD_SIZE; y += 1) enemy.receiveAttack([x, y]);
+    for (let x = 0; x < BOARD_SIZE; x += 1)
+      for (let y = 0; y < BOARD_SIZE; y += 1) enemy.receiveAttack([x, y]);
     expect(computer.chooseAttack(enemy)).toBeNull();
   });
 
@@ -82,7 +83,10 @@ describe("the computer choosing where to shoot", () => {
     enemy.placeShip(2, [0, 0], "horizontal");
     computer.noteResult([0, 0], enemy.receiveAttack([0, 0]));
     const next = computer.chooseAttack(enemy);
-    expect([[1, 0], [0, 1]]).toContainEqual(next);
+    expect([
+      [1, 0],
+      [0, 1],
+    ]).toContainEqual(next);
   });
 
   test("once the ship is sunk it goes back to shooting anywhere", () => {
